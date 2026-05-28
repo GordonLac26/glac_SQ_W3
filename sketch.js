@@ -12,10 +12,13 @@
 // ------------------------------------------------------------
 const STATE_START = "start";
 const STATE_FIGHT = "fight";
-const STATE_WIN   = "win";
+const STATE_WIN = "win";
 
 let gameState = STATE_START;
-let winner = null; // stores "P1" or "P2" when the game ends
+let winner = null; // stores "ATLAS" or "P-BODY" when the game ends
+
+let atlasImg;
+let pbodyImg;
 
 // ------------------------------------------------------------
 // SOUNDS
@@ -36,10 +39,10 @@ class Fighter {
   // ----------------------------------------------------------
   // constructor()
   // Sets up all properties for this fighter instance.
-  // "label" is new here — used to identify P1 or P2 when
+  // "label" is new here — used to identify ATLAS or P-BODY when
   // determining the winner.
   // ----------------------------------------------------------
-  constructor(x, y, colour, controls, label) {
+  constructor(x, y, colour, controls, label, img) {
     // Position and physics
     this.x = x;
     this.y = y;
@@ -49,9 +52,11 @@ class Fighter {
     this.friction = 0.78;
     this.r = 28;
 
+    this.img = img;
+
     // Appearance
     this.colour = colour;
-    this.label = label; // "P1" or "P2"
+    this.label = label; // "ATLAS" or "P-BODY"
     this.blobT = random(100);
 
     // Controls
@@ -64,10 +69,10 @@ class Fighter {
     // Attack state
     this.isAttacking = false;
     this.attackTimer = 0;
-    this.attackDuration = 18;  // frames the punch stays active
-    this.attackCooldown = 0;   // frames until this fighter can attack again
-    this.punchReach = 55;      // how far the fist extends in pixels
-    this.punchDir = 1;         // direction of punch: 1 = right, -1 = left
+    this.attackDuration = 18; // frames the punch stays active
+    this.attackCooldown = 0; // frames until this fighter can attack again
+    this.punchReach = 55; // how far the fist extends in pixels
+    this.punchDir = 1; // direction of punch: 1 = right, -1 = left
 
     // Block state
     this.isBlocking = false;
@@ -114,7 +119,7 @@ class Fighter {
   // this gives smooth continuous movement.
   // ----------------------------------------------------------
   handleInput() {
-    if (keyIsDown(this.controls.left))  this.vx -= this.speed;
+    if (keyIsDown(this.controls.left)) this.vx -= this.speed;
     if (keyIsDown(this.controls.right)) this.vx += this.speed;
 
     // Clamp speed — prevents infinite acceleration
@@ -187,7 +192,7 @@ class Fighter {
     if (this.health <= 0) {
       this.health = 0;
       // The winner is whichever fighter is NOT this one
-      endGame(this.label === "P1" ? "P2" : "P1");
+      endGame(this.label === "ATLAS" ? "P-BODY" : "ATLAS");
     }
   }
 
@@ -224,7 +229,7 @@ class Fighter {
       let angle = (TWO_PI / numPoints) * i;
       let noiseVal = noise(
         cos(angle) * 0.8 + this.blobT,
-        sin(angle) * 0.8 + this.blobT,
+        sin(angle) * 0.8 + this.blobT
       );
       let r = this.r + map(noiseVal, 0, 1, -7, 7);
       vertex(this.x + cos(angle) * r, this.y + sin(angle) * r);
@@ -248,6 +253,7 @@ class Fighter {
 // ============================================================
 let fighter1, fighter2;
 let groundY;
+let menubg;
 
 // ============================================================
 // preload()
@@ -260,8 +266,12 @@ function preload() {
   for (let i = 1; i <= 9; i++) {
     punchSounds.push(loadSound("assets/sounds/punch_" + i + ".wav"));
   }
-  winSound = loadSound("assets/sounds/win.wav");
-  bgMusic  = loadSound("assets/sounds/background.mp3");
+  winSound = loadSound("assets/sounds/win.mp3");
+  bgMusic = loadSound("assets/sounds/background.mp3");
+  menubg = loadImage("assets/images/background.png");
+
+  atlasImg = loadImage("assets/images/atlas.png");
+  pbodyImg = loadImage("assets/images/pbody.png");
 }
 
 // ============================================================
@@ -291,7 +301,7 @@ function setupFighters() {
     groundY - 28,
     color(0, 200, 180), // teal
     { left: 65, right: 68, attack: 70, block: 71 }, // A D F G
-    "P1",
+    "ATLAS"
   );
 
   fighter2 = new Fighter(
@@ -299,7 +309,7 @@ function setupFighters() {
     groundY - 28,
     color(255, 150, 30), // orange
     { left: LEFT_ARROW, right: RIGHT_ARROW, attack: 75, block: 76 }, // Arrows K L
-    "P2",
+    "P-BODY"
   );
 }
 
@@ -309,7 +319,7 @@ function setupFighters() {
 // Switches what gets drawn based on the current game state.
 // ============================================================
 function draw() {
-  background(10);
+  image(menubg, 0, 0, width, height);
 
   if (gameState === STATE_START) {
     drawStartScreen();
@@ -366,28 +376,33 @@ function endGame(winnerLabel) {
 // Displayed before the game begins.
 // ------------------------------------------------------------
 function drawStartScreen() {
-  // Title
-  fill(255);
-  textAlign(CENTER);
+  textAlign(LEFT);
+
+  fill(0, 165, 255);
   textSize(52);
-  text("BLOB BRAWL", width / 2, height / 2 - 60);
+  text("PORTAL: BRAWL", 30, 90);
 
   // Subtitle
-  fill(160);
+  fill(255, 140, 0);
   textSize(18);
-  text("First to land 3 hits wins", width / 2, height / 2 - 20);
+  text("First to land 3 hits wins", 32, 120);
 
   // Controls — each player shown in their colour
+
+  fill(255, 255, 255);
+  textSize(20);
+  text("CONTROLS:", 32, 220);
+
   textSize(14);
-  fill(0, 200, 180);
-  text("P1: A/D move   F attack   G block", width / 2, height / 2 + 30);
+  fill(0, 165, 255);
+  text("ATLAS: A/D move   F attack   G block", 32, 240);
   fill(255, 150, 30);
-  text("P2: Arrows move   K attack   L block", width / 2, height / 2 + 55);
+  text("P-BODY: Arrows move   K attack   L block", 32, 260);
 
   // Start prompt
   fill(255);
   textSize(16);
-  text("Press ENTER to start", width / 2, height / 2 + 110);
+  text("Press ENTER to start", 32, 400);
 }
 
 // ------------------------------------------------------------
@@ -401,7 +416,7 @@ function drawWinScreen() {
   rect(0, 0, width, height);
 
   // Winner text — shown in the winner's colour
-  fill(winner === "P1" ? color(0, 200, 180) : color(255, 150, 30));
+  fill(winner === "ATLAS" ? color(0, 200, 180) : color(255, 150, 30));
   textAlign(CENTER);
   textSize(56);
   text(winner + " WINS!", width / 2, height / 2 - 30);
@@ -417,7 +432,7 @@ function drawWinScreen() {
 // Draws the ground plane and dividing line.
 // ------------------------------------------------------------
 function drawArena() {
-  fill(40);
+  fill(169, 169, 169, 0.5);
   noStroke();
   rect(0, groundY, width, height - groundY);
 
@@ -473,33 +488,33 @@ function checkHits() {
 // map() converts health (0–3) to bar width in pixels.
 // ------------------------------------------------------------
 function drawHealthBars() {
-  let barW    = 200;
-  let barH    = 18;
-  let barY    = 45;
+  let barW = 200;
+  let barH = 18;
+  let barY = 45;
   let padding = 30;
 
   // Player 1 health bar — left side, fills left to right
-  let p1W = map(fighter1.health, 0, fighter1.maxHealth, 0, barW);
+  let ATLASW = map(fighter1.health, 0, fighter1.maxHealth, 0, barW);
   fill(40);
   rect(padding, barY, barW, barH, 4);
-  fill(0, 200, 180);
-  rect(padding, barY, p1W, barH, 4);
+  fill(0, 165, 255);
+  rect(padding, barY, ATLASW, barH, 4);
 
   // Player 2 health bar — right side, fills right to left
-  let p2W = map(fighter2.health, 0, fighter2.maxHealth, 0, barW);
+  let PBODYW = map(fighter2.health, 0, fighter2.maxHealth, 0, barW);
   fill(40);
   rect(width - padding - barW, barY, barW, barH, 4);
   fill(255, 150, 30);
-  rect(width - padding - p2W, barY, p2W, barH, 4);
+  rect(width - padding - PBODYW, barY, PBODYW, barH, 4);
 
   // Labels
   fill(255);
   textSize(13);
   noStroke();
   textAlign(LEFT);
-  text("P1", padding, barY - 5);
+  text("ATLAS", padding, barY - 5);
   textAlign(RIGHT);
-  text("P2", width - padding, barY - 5);
+  text("P-BODY", width - padding, barY - 5);
 }
 
 // ------------------------------------------------------------
