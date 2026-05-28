@@ -1,15 +1,7 @@
 // ============================================================
-// Week 3 Example 2: Full Fighting Game
+// Week 3: Portal Brawl
 // ============================================================
 
-// ------------------------------------------------------------
-// GAME STATES
-// The game is always in exactly one state at a time.
-// Each state controls what gets drawn and what responds to input.
-// Storing states as constants prevents typos — if you mistype
-// STATE_FIGHT, JavaScript will throw an error instead of
-// silently using the wrong string.
-// ------------------------------------------------------------
 const STATE_START = "start";
 const STATE_FIGHT = "fight";
 const STATE_WIN = "win";
@@ -20,28 +12,11 @@ let winner = null; // stores "ATLAS" or "P-BODY" when the game ends
 let atlasImg;
 let pbodyImg;
 
-// ------------------------------------------------------------
-// SOUNDS
-// Loaded in preload() so they are ready before the game starts.
-// punchSounds is an array — a random one plays on each hit
-// so punches don't sound identical every time.
-// ------------------------------------------------------------
 let punchSounds = [];
 let winSound;
 let bgMusic;
 
-// ------------------------------------------------------------
-// FIGHTER CLASS
-// Extended from Example 1 to include health, attacking,
-// hit detection, and a visual flash when hit.
-// ------------------------------------------------------------
 class Fighter {
-  // ----------------------------------------------------------
-  // constructor()
-  // Sets up all properties for this fighter instance.
-  // "label" is new here — used to identify ATLAS or P-BODY when
-  // determining the winner.
-  // ----------------------------------------------------------
   constructor(x, y, colour, controls, label, img) {
     // Position and physics
     this.x = x;
@@ -84,11 +59,6 @@ class Fighter {
     this.hitLanded = false;
   }
 
-  // ----------------------------------------------------------
-  // update()
-  // Called every frame during the FIGHT state.
-  // Returns early if the game is not in progress.
-  // ----------------------------------------------------------
   update() {
     if (gameState !== STATE_FIGHT) return;
 
@@ -112,12 +82,6 @@ class Fighter {
     if (this.hitFlash > 0) this.hitFlash--;
   }
 
-  // ----------------------------------------------------------
-  // handleInput()
-  // Reads keyboard state for this fighter's specific keys.
-  // keyIsDown() returns true every frame the key is held —
-  // this gives smooth continuous movement.
-  // ----------------------------------------------------------
   handleInput() {
     if (keyIsDown(this.controls.left)) this.vx -= this.speed;
     if (keyIsDown(this.controls.right)) this.vx += this.speed;
@@ -134,24 +98,11 @@ class Fighter {
     this.isBlocking = keyIsDown(this.controls.block);
   }
 
-  // ----------------------------------------------------------
-  // applyPhysics()
-  // Moves the fighter and keeps them inside the canvas.
-  // No gravity in this example — fighters stay on the ground.
-  // ----------------------------------------------------------
   applyPhysics() {
     this.x += this.vx;
     this.x = constrain(this.x, this.r, width - this.r);
   }
 
-  // ----------------------------------------------------------
-  // startAttack()
-  // Called from keyPressed() when the attack key is pressed.
-  // Uses keyPressed() rather than keyIsDown() so the punch
-  // fires once per press, not every frame.
-  // targetX is the opponent's x position — used to set the
-  // direction the fist extends.
-  // ----------------------------------------------------------
   startAttack(targetX) {
     // Do nothing if already attacking or in cooldown
     if (this.isAttacking || this.attackCooldown > 0) return;
@@ -168,20 +119,10 @@ class Fighter {
     randomPunch.play();
   }
 
-  // ----------------------------------------------------------
-  // getPunchX()
-  // Returns the x position of the fist tip.
-  // Used in checkHits() to test whether the punch connects.
-  // ----------------------------------------------------------
   getPunchX() {
     return this.x + this.punchDir * this.punchReach;
   }
 
-  // ----------------------------------------------------------
-  // takeHit()
-  // Called on this fighter when the opponent's punch connects.
-  // Blocked punches deal no damage.
-  // ----------------------------------------------------------
   takeHit() {
     if (this.isBlocking) return; // blocked — no damage
 
@@ -196,11 +137,6 @@ class Fighter {
     }
   }
 
-  // ----------------------------------------------------------
-  // draw()
-  // Draws the shield ring, fist, blob body, and eyes.
-  // push() and pop() isolate drawing styles to this method.
-  // ----------------------------------------------------------
   draw() {
     push();
 
@@ -248,18 +184,10 @@ class Fighter {
   }
 }
 
-// ============================================================
-// GLOBAL VARIABLES
-// ============================================================
 let fighter1, fighter2;
 let groundY;
 let menubg;
 
-// ============================================================
-// preload()
-// Runs once before setup(). Loads all sounds so they are
-// ready before the game starts.
-// ============================================================
 function preload() {
   // Load all 9 punch sounds into an array
   // A random one will be picked each time a punch lands
@@ -274,27 +202,12 @@ function preload() {
   pbodyImg = loadImage("assets/images/pbody.png");
 }
 
-// ============================================================
-// setup()
-// Runs once at the very start of the sketch.
-// Creates the canvas and both fighter instances.
-// ============================================================
 function setup() {
   createCanvas(800, 450);
   groundY = height - 80;
   setupFighters();
 }
 
-// ------------------------------------------------------------
-// setupFighters()
-// Creates both fighter instances with their starting
-// positions, colours, and control keys.
-// Called on setup and again on rematch to reset state.
-//
-// Key code reference:
-// 65=A, 68=D, 70=F, 71=G (Player 1)
-// LEFT_ARROW=37, RIGHT_ARROW=39, 75=K, 76=L (Player 2)
-// ------------------------------------------------------------
 function setupFighters() {
   fighter1 = new Fighter(
     200,
@@ -313,11 +226,6 @@ function setupFighters() {
   );
 }
 
-// ============================================================
-// draw()
-// Runs repeatedly in a loop after setup() finishes.
-// Switches what gets drawn based on the current game state.
-// ============================================================
 function draw() {
   image(menubg, 0, 0, width, height);
 
@@ -337,15 +245,6 @@ function draw() {
   }
 }
 
-// ============================================================
-// GAME STATE FUNCTIONS
-// ============================================================
-
-// ------------------------------------------------------------
-// startGame()
-// Transitions to the FIGHT state, resets fighters,
-// and starts background music.
-// ------------------------------------------------------------
 function startGame() {
   gameState = STATE_FIGHT;
   winner = null;
@@ -355,11 +254,6 @@ function startGame() {
   }
 }
 
-// ------------------------------------------------------------
-// endGame()
-// Transitions to the WIN state, stores the winner's label,
-// stops music, and plays the win sound.
-// ------------------------------------------------------------
 function endGame(winnerLabel) {
   gameState = STATE_WIN;
   winner = winnerLabel;
@@ -367,14 +261,6 @@ function endGame(winnerLabel) {
   winSound.play();
 }
 
-// ============================================================
-// DRAW FUNCTIONS
-// ============================================================
-
-// ------------------------------------------------------------
-// drawStartScreen()
-// Displayed before the game begins.
-// ------------------------------------------------------------
 function drawStartScreen() {
   textAlign(LEFT);
 
@@ -405,11 +291,6 @@ function drawStartScreen() {
   text("Press ENTER to start", 32, 400);
 }
 
-// ------------------------------------------------------------
-// drawWinScreen()
-// Displayed after a fighter's health reaches zero.
-// A semi-transparent overlay sits on top of the arena.
-// ------------------------------------------------------------
 function drawWinScreen() {
   // Semi-transparent overlay
   fill(0, 0, 0, 160);
@@ -427,10 +308,6 @@ function drawWinScreen() {
   text("Press ENTER to rematch", width / 2, height / 2 + 40);
 }
 
-// ------------------------------------------------------------
-// drawArena()
-// Draws the ground plane and dividing line.
-// ------------------------------------------------------------
 function drawArena() {
   fill(169, 169, 169, 0.5);
   noStroke();
@@ -441,11 +318,6 @@ function drawArena() {
   line(0, groundY, width, groundY);
 }
 
-// ------------------------------------------------------------
-// updateAndDrawFighters()
-// Updates physics and input, then draws both fighters.
-// Separated from draw() to keep it readable.
-// ------------------------------------------------------------
 function updateAndDrawFighters() {
   fighter1.update();
   fighter2.update();
@@ -453,12 +325,6 @@ function updateAndDrawFighters() {
   fighter2.draw();
 }
 
-// ------------------------------------------------------------
-// checkHits()
-// Called every frame during the FIGHT state.
-// Checks if an attacking fighter's fist overlaps the opponent.
-// hitLanded prevents the same swing from registering twice.
-// ------------------------------------------------------------
 function checkHits() {
   // Fighter 1 hitting Fighter 2
   if (fighter1.isAttacking && !fighter1.hitLanded) {
@@ -481,12 +347,6 @@ function checkHits() {
   }
 }
 
-// ------------------------------------------------------------
-// drawHealthBars()
-// Drawn as two rect()s per player — a grey background bar
-// and a coloured health bar that shrinks as health decreases.
-// map() converts health (0–3) to bar width in pixels.
-// ------------------------------------------------------------
 function drawHealthBars() {
   let barW = 200;
   let barH = 18;
@@ -517,11 +377,6 @@ function drawHealthBars() {
   text("P-BODY", width - padding, barY - 5);
 }
 
-// ------------------------------------------------------------
-// drawFightHUD()
-// HUD = Heads Up Display.
-// Shows controls at the bottom of the screen during a fight.
-// ------------------------------------------------------------
 function drawFightHUD() {
   noStroke();
   fill(120);
@@ -532,13 +387,6 @@ function drawFightHUD() {
   text("Arrows move   K attack   L block", width - 16, height - 12);
 }
 
-// ============================================================
-// keyPressed()
-// Used for actions that fire ONCE per press (attack, start).
-// keyIsDown() is used for held actions (movement, blocking).
-// This is an important distinction — keyPressed() fires once
-// per keypress, keyIsDown() fires every frame the key is held.
-// ============================================================
 function keyPressed() {
   // Start or rematch — only responds to ENTER
   if (keyCode === ENTER) {
